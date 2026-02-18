@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Recall</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #21262d;
+      --primary: #58a6ff;
+      --secondary: #f78166;
+      --success: #3fb950;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --border: #30363d;
+      --danger: #f85149;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      width: 380px;
+      min-height: 200px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .header {
+      padding: 16px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 24px;
+    }
+
+    .header-text h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Add Section */
+    .add-section {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .add-section h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .current-tab-info {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .current-tab-favicon {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+    }
+
+    .current-tab-title {
+      flex: 1;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: none;
+      min-height: 50px;
+    }
+
+    .reminder-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .reminder-row .form-group {
+      flex: 1;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #3d8bfd);
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(88, 166, 255, 0.3);
+    }
+
+    /* Tabs List */
+    .tabs-section {
+      padding: 12px 16px;
+    }
+
+    .tabs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .tabs-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tabs-count {
+      background: var(--surface-hover);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .tabs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Tab Card */
+    .tab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-card:hover {
+      border-color: rgba(88, 166, 255, 0.3);
+    }
+
+    .tab-card.has-reminder {
+      border-left: 3px solid var(--secondary);
+    }
+
+    .tab-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tab-favicon {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+    }
+
+    .tab-title {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-reason {
+      background: var(--bg);
+      border-radius: 4px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .tab-reason-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--secondary);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .tab-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .reminder-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .tab-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 4px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-icon.open:hover {
+      color: var(--primary);
+    }
+
+    .btn-icon.delete:hover {
+      color: var(--danger);
+      background: rgba(248, 81, 73, 0.1);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+      opacity: 0.6;
+    }
+
+    .empty-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .empty-text {
+      font-size: 11px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      border-left: 3px solid var(--success);
+    }
+
+    .toast.success::before {
+      content: '✓';
+      color: var(--success);
+      font-weight: bold;
+    }
+
+    /* Error state */
+    .error-text {
+      color: var(--danger);
+      font-size: 10px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .form-group.error textarea {
+      border-color: var(--danger);
+    }
+
+    .form-group.error .error-text {
+      display: block;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">📑</div>
+    <div class="header-text">
+      <h1>Tab Recall</h1>
+      <p>Remember why you opened that tab</p>
+    </div>
+  </div>
+
+  <div class="add-section">
+    <h2>Save Current Tab</h2>
+    <div class="current-tab-info" id="currentTabInfo">
+      <img class="current-tab-favicon" id="currentFavicon" src="" alt="">
+      <span class="current-tab-title" id="currentTitle">Loading...</span>
+    </div>
+    <form id="addTabForm">
+      <div class="form-group">
+        <label for="tabReason">Why are you opening this? *</label>
+        <textarea id="tabReason" placeholder="I need to check this later because..." required></textarea>
+        <div class="error-text">Please enter a reason</div>
+      </div>
+      <div class="reminder-row">
+        <div class="form-group">
+          <label for="reminderTime">Remind me in</label>
+          <select id="reminderTime">
+            <option value="">No reminder</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="120">2 hours</option>
+            <option value="360">6 hours</option>
+            <option value="1440">Tomorrow</option>
+            <option value="custom">Custom...</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" id="customTimeGroup" style="display: none;">
+        <label for="customTime">Custom reminder (minutes)</label>
+        <input type="number" id="customTime" min="1" placeholder="e.g., 45">
+      </div>
+      <button type="submit" class="btn btn-primary">
+        💾 Save Tab
+      </button>
+    </form>
+  </div>
+
+  <div class="tabs-section">
+    <div class="tabs-header">
+      <h2>Saved Tabs</h2>
+      <span class="tabs-count" id="tabsCount">0</span>
+    </div>
+    <div id="tabsList" class="tabs-list"></div>
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">No tabs saved yet</div>
+      <p class="empty-text">Save your first tab above</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

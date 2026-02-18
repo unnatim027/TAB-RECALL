@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tab Recall - Remember Why You Opened That Tab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface-hover: #21262d;
+            --primary: #58a6ff;
+            --secondary: #f78166;
+            --success: #3fb950;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --border: #30363d;
+            --danger: #f85149;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(88, 166, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(247, 129, 102, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 16px;
+            }
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 28px;
+            }
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        /* Quick Add Panel */
+        .add-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .add-panel h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-panel h2::before {
+            content: '➕';
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #3d8bfd);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(88, 166, 255, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--surface-hover);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            border-color: var(--primary);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 8px;
+        }
+
+        .btn-ghost:hover {
+            color: var(--danger);
+            background: rgba(248, 81, 73, 0.1);
+        }
+
+        /* Tabs List */
+        .tabs-section h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tabs-section h2::before {
+            content: '📋';
+        }
+
+        .tabs-count {
+            background: var(--surface-hover);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .tabs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Tab Card */
+        .tab-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s ease;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tab-card:hover {
+            border-color: rgba(88, 166, 255, 0.3);
+            box-shadow: 0 0 24px rgba(88, 166, 255, 0.1);
+        }
+
+        .tab-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .tab-favicon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: var(--surface-hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .tab-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tab-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+
+        .tab-url {
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tab-reason {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            border-left: 3px solid var(--secondary);
+        }
+
+        .tab-reason-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .tab-reason-text {
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .tab-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tab-timestamp {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .tab-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-open {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+
+        .empty-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: toastIn 0.3s ease;
+            font-size: 14px;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.hiding {
+            animation: toastOut 0.3s ease forwards;
+        }
+
+        @keyframes toastOut {
+            to {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+        }
+
+        .toast-success {
+            border-left: 3px solid var(--success);
+        }
+
+        .toast-success::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        /* Validation error */
+        .error-text {
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .form-group.error input,
+        .form-group.error textarea {
+            border-color: var(--danger);
+        }
+
+        .form-group.error .error-text {
+            display: block;
+        }
+
+        /* Delete animation */
+        .tab-card.deleting {
+            animation: deleteCard 0.3s ease forwards;
+        }
+
+        @keyframes deleteCard {
+            to {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">📑</div>
+            <h1>Tab Recall</h1>
+            <p class="tagline">Remember why you opened that tab</p>
+        </header>
+
+        <!-- Quick Add Panel -->
+        <div class="add-panel">
+            <h2>Save a Tab</h2>
+            <form id="addTabForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tabUrl">URL (optional)</label>
+                        <input type="url" id="tabUrl" placeholder="https://example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="tabTitle">Tab Title (optional)</label>
+                        <input type="text" id="tabTitle" placeholder="Page title">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="tabReason">Why are you opening this? *</label>
+                    <textarea id="tabReason" placeholder="I need to check this later because..." required></textarea>
+                    <div class="error-text">Please enter a reason for saving this tab</div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    💾 Save Tab
+                </button>
+            </form>
+        </div>
+
+        <!-- Tabs List -->
+        <div class="tabs-section">
+            <h2>
+                Saved Tabs
+                <span class="tabs-count" id="tabsCount">0</span>
+            </h2>
+            <div id="tabsList" class="tabs-list">
+                <!-- Tabs will be rendered here -->
+            </div>
+            <div id="emptyState" class="empty-state">
+                <div class="empty-icon">📭</div>
+                <div class="empty-title">No tabs saved yet</div>
+                <p class="empty-text">Add your first tab to start tracking why you opened it</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Storage key
+        const STORAGE_KEY = 'tabrecall_tabs';
+
+        // DOM Elements
+        const addTabForm = document.getElementById('addTabForm');
+        const tabUrlInput = document.getElementById('tabUrl');
+        const tabTitleInput = document.getElementById('tabTitle');
+        const tabReasonInput = document.getElementById('tabReason');
+        const tabsList = document.getElementById('tabsList');
+        const emptyState = document.getElementById('emptyState');
+        const tabsCount = document.getElementById('tabsCount');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // Load tabs from localStorage
+        function loadTabs() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                return data ? JSON.parse(data) : [];
+            } catch (e) {
+                console.error('Error loading tabs:', e);
+                showToast('Error loading saved tabs');
+                return [];
+            }
+        }
+
+        // Save tabs to localStorage
+        function saveTabs(tabs) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tabs));
+            } catch (e) {
+                console.error('Error saving tabs:', e);
+                showToast('Error saving tabs');
+            }
+        }
+
+        // Generate unique ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Format timestamp
+        function formatTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+        }
+
+        // Get favicon URL
+        function getFavicon(url) {
+            try {
+                const urlObj = new URL(url || 'http://example.com');
+                return `https://www.google.com/s2/favicons?domain=${urlObj.hostname}&sz=32`;
+            } catch {
+                return null;
+            }
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast toast-success';
+            toast.textContent = message;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Render tabs
+        function renderTabs() {
+            const tabs = loadTabs();
+            tabsCount.textContent = tabs.length;
+
+            if (tabs.length === 0) {
+                tabsList.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            tabsList.innerHTML = tabs.map(tab => createTabCard(tab)).join('');
+        }
+
+        // Create tab card HTML
+        function createTabCard(tab) {
+            const favicon = getFavicon(tab.url);
+            const faviconHtml = favicon 
+                ? `<img src="${favicon}" alt="" onerror="this.parentElement.innerHTML='🌐'">`
+                : '<span>🌐</span>';
+
+            return `
+                <div class="tab-card" data-id="${tab.id}">
+                    <div class="tab-header">
+                        <div class="tab-favicon">${faviconHtml}</div>
+                        <div class="tab-info">
+                            <div class="tab-title" title="${escapeHtml(tab.title || 'Untitled')}">${escapeHtml(tab.title || 'Untitled')}</div>
+                            <div class="tab-url" title="${escapeHtml(tab.url || '')}">${escapeHtml(tab.url || 'No URL')}</div>
+                        </div>
+                    </div>
+                    <div class="tab-reason">
+                        <div class="tab-reason-label">Reason</div>
+                        <div class="tab-reason-text">${escapeHtml(tab.reason)}</div>
+                    </div>
+                    <div class="tab-footer">
+                        <span class="tab-timestamp">${formatTimestamp(tab.timestamp)}</span>
+                        <div class="tab-actions">
+                            <button class="btn btn-secondary btn-open" onclick="openTab('${escapeHtml(tab.url || '')}')">
+                                🔗 Open
+                            </button>
+                            <button class="btn btn-ghost" onclick="deleteTab('${tab.id}')" title="Delete">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Add new tab
+        function addTab(e) {
+            e.preventDefault();
+
+            const url = tabUrlInput.value.trim();
+            let title = tabTitleInput.value.trim();
+
+            // If no title provided, extract from URL or use default
+            if (!title) {
+                if (url) {
+                    try {
+                        const urlObj = new URL(url);
+                        title = urlObj.hostname;
+                    } catch {
+                        title = 'Untitled Tab';
+                    }
+                } else {
+                    title = 'Untitled Tab';
+                }
+            }
+
+            const reason = tabReasonInput.value.trim();
+
+            // Validation
+            if (!reason) {
+                tabReasonInput.parentElement.classList.add('error');
+                return;
+            }
+            tabReasonInput.parentElement.classList.remove('error');
+
+            const newTab = {
+                id: generateId(),
+                url: url,
+                title: title,
+                reason: reason,
+                timestamp: Date.now()
+            };
+
+            const tabs = loadTabs();
+            tabs.unshift(newTab); // Add to beginning
+            saveTabs(tabs);
+
+            // Reset form
+            tabUrlInput.value = '';
+            tabTitleInput.value = '';
+            tabReasonInput.value = '';
+
+            // Re-render
+            renderTabs();
+            showToast('Tab saved successfully!');
+        }
+
+        // Open tab
+        function openTab(url) {
+            if (url) {
+                window.open(url, '_blank');
+            } else {
+                showToast('No URL to open');
+            }
+        }
+
+        // Delete tab
+        function deleteTab(id) {
+            const card = document.querySelector(`.tab-card[data-id="${id}"]`);
+            if (card) {
+                card.classList.add('deleting');
+                setTimeout(() => {
+                    const tabs = loadTabs();
+                    const filtered = tabs.filter(tab => tab.id !== id);
+                    saveTabs(filtered);
+                    renderTabs();
+                    showToast('Tab removed');
+                }, 300);
+            }
+        }
+
+        // Event listeners
+        addTabForm.addEventListener('submit', addTab);
+
+        // Clear error on input
+        tabReasonInput.addEventListener('input', () => {
+            tabReasonInput.parentElement.classList.remove('error');
+        });
+
+        // Initial render
+        renderTabs();
+    </script>
+</body>
+</html>
